@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Mini Titan Clicker</title>
+
+<style>
+body {
+  background: #111;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+#monster {
+  border: 3px solid white;
+  margin: 20px auto;
+  width: 260px;
+  padding: 20px;
+  cursor: pointer;
+  background: #222;
+}
+
+#monster:hover {
+  background: #333;
+}
+
+.box {
+  border: 2px solid gray;
+  margin: 15px auto;
+  width: 300px;
+  padding: 10px;
+}
+
+button {
+  padding: 10px;
+  margin: 5px;
+  font-size: 16px;
+}
+</style>
+</head>
+<body>
+
+<h1>⚔️ Mini Titan Clicker</h1>
+
+<p>스테이지: <span id="stage">1</span></p>
+<p>골드: <span id="gold">0</span></p>
+<p>공격력: <span id="damage">1</span></p>
+
+<div id="monster" onclick="attack()">
+  <h2 id="monsterName">슬라임 타이탄</h2>
+  <p>HP: <span id="monsterHp"></span> / <span id="monsterMaxHp"></span></p>
+</div>
+
+<div class="box">
+  <button onclick="upgradeDamage()">⚔️ 공격력 강화 (비용: <span id="dmgCost"></span>)</button><br>
+  <button onclick="hireHero()">👥 영웅 고용 (비용: <span id="heroCost"></span>)</button>
+  <p>영웅 수: <span id="heroes">0</span></p>
+</div>
+
+<div class="box">
+  <button onclick="prestige()">🔄 프레스티지</button>
+  <p>초월 보너스: x<span id="prestigeBonus">1</span></p>
+</div>
+
+<script>
+let stage = 1;
+let gold = 0;
+let damage = 1;
+let monsterMaxHp = 10;
+let monsterHp = monsterMaxHp;
+
+let damageCost = 10;
+let heroCost = 50;
+let heroes = 0;
+
+let prestigeBonus = 1;
+
+function updateUI() {
+  document.getElementById("stage").textContent = stage;
+  document.getElementById("gold").textContent = Math.floor(gold);
+  document.getElementById("damage").textContent = damage;
+  document.getElementById("monsterHp").textContent = Math.floor(monsterHp);
+  document.getElementById("monsterMaxHp").textContent = monsterMaxHp;
+  document.getElementById("dmgCost").textContent = damageCost;
+  document.getElementById("heroCost").textContent = heroCost;
+  document.getElementById("heroes").textContent = heroes;
+  document.getElementById("prestigeBonus").textContent = prestigeBonus;
+}
+
+function attack() {
+  monsterHp -= damage * prestigeBonus;
+  if (monsterHp <= 0) {
+    killMonster();
+  }
+  updateUI();
+}
+
+function killMonster() {
+  gold += monsterMaxHp;
+  stage++;
+  monsterMaxHp = Math.floor(monsterMaxHp * 1.3 + 5);
+  monsterHp = monsterMaxHp;
+}
+
+function upgradeDamage() {
+  if (gold >= damageCost) {
+    gold -= damageCost;
+    damage++;
+    damageCost = Math.floor(damageCost * 1.5);
+    updateUI();
+  }
+}
+
+function hireHero() {
+  if (gold >= heroCost) {
+    gold -= heroCost;
+    heroes++;
+    heroCost = Math.floor(heroCost * 1.6);
+    updateUI();
+  }
+}
+
+function prestige() {
+  if (stage >= 20) {
+    prestigeBonus++;
+    stage = 1;
+    gold = 0;
+    damage = 1;
+    heroes = 0;
+    monsterMaxHp = 10;
+    monsterHp = monsterMaxHp;
+    damageCost = 10;
+    heroCost = 50;
+    updateUI();
+  } else {
+    alert("스테이지 20 이상에서만 프레스티지 가능!");
+  }
+}
+
+setInterval(() => {
+  if (heroes > 0) {
+    monsterHp -= heroes * prestigeBonus;
+    if (monsterHp <= 0) {
+      killMonster();
+    }
+    updateUI();
+  }
+}, 1000);
+
+updateUI();
+</script>
+
+</body>
+</html>
